@@ -1,0 +1,13 @@
+{
+  "name": "santas-gift-room",
+  "version": "2.0.0",
+  "description": "A multilingual Christmas gift-unwrapping mini-game.",
+  "private": true,
+  "scripts": {
+    "start": "node tools/serve.js",
+    "dev": "node tools/serve.js",
+    "test": "node tools/check.js",
+    "build": "node tools/check.js && node tools/build.js"
+  },
+  "engines": { "node": ">=18" }
+}
