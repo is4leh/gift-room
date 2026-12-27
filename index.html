@@ -82,9 +82,11 @@
 
   <div id="greeting" hidden>
     <h2 data-i18n="finaleTitle"></h2>
-    <p data-i18n="finaleText"></p>
-    <p class="hint" data-i18n="tapBoxes"></p>
+    <p id="luck"><strong id="luckValue"></strong> <span data-i18n="luck"></span></p>
+    <p id="sentence"></p>
+    <p id="quip"></p>
   </div>
+  <ul id="haul" hidden></ul>
   <div id="actions" hidden>
     <button id="photo" type="button" class="big" data-i18n="photo"></button>
     <button id="playAgain" type="button" data-i18n="playAgain"></button>
@@ -147,6 +149,7 @@
 <script src="assets/js/catalogue.js"></script>
 <script src="assets/js/scene.js"></script>
 <script src="assets/js/effects.js"></script>
+<script src="assets/js/keepsake.js"></script>
 <script src="assets/js/photo.js"></script>
 <script src="assets/js/game.js"></script>
 </body>

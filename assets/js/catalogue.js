@@ -50,5 +50,5 @@ const Catalogue = (() => {
   }
   const find = id => id === trip.id ? trip : all().find(g => g.id === id);
   const history = () => [...seen()];
-  return { next, find, history, rating, total };
+  return { next, find, history, all, rating, total };
 })();

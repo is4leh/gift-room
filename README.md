@@ -1,6 +1,6 @@
 # Santa's Gift Room 🎁
 
-A Christmas mini-game in **English, فارسی and Français**. Tap the present to untie it, open it and discover a gift with a link to Amazon. Every opened box moves under the tree and lights one bulb. Fill the tree to light the star: the tree moves centre stage, every present can be peeked into again, and you can save or share a photo of it. Visitors enter their name on arrival and see it carved on a wooden sign on their tree.
+A Christmas mini-game in **English, فارسی and Français**. Tap the present to untie it, open it and discover a gift with a link to Amazon. Every opened box moves under the tree and lights one bulb. Fill the tree to light the star: the tree moves centre stage, all ten gifts line up under it with short names, and a luck percentage, a personal sentence and a joke are worked out from that exact set. You can tap any gift for its Amazon link, and save or share a 1080×1920 picture with everything on it. Visitors enter their name on arrival and see it carved on a wooden sign on their tree.
 
 Plain HTML, CSS and JavaScript. No framework, no dependencies, no external requests.
 
@@ -61,6 +61,7 @@ assets/
   js/catalogue.js       Picks a never-seen gift
   js/scene.js           Tree, fireplace, decorations, gift boxes
   js/effects.js         Snow, confetti, fireworks, sound
+  js/keepsake.js        Luck score, personal sentence, joke and short names
   js/photo.js           Picture of the finished tree
   js/game.js            Game logic and saved progress
   fonts/                Self-hosted fonts and their licences
@@ -74,6 +75,7 @@ tools/                  serve.js, build.js, check.js
 - **Odds:** edit `assets/js/prices.js` (estimated prices and the North Pole trip settings).
 - **Affiliate links:** set `affiliateTag` in `assets/js/config.js`. If you do, follow the Amazon Associates rules, which include showing an affiliate disclosure on your site.
 - **Gift goal:** `giftGoal` in `config.js` (1 to 12).
+- **Finale text:** `fates` (low, medium, high luck) and `quips` in `i18n.js`; short product names in `keepsake.js`.
 - **Jokes:** edit the `jokes` lists in `i18n.js`. Keep the same number in each language.
 
 ## Good to know

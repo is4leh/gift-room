@@ -59,9 +59,9 @@
     gift.setAttribute('aria-label', t.giftLabel);
     $('nameInput').placeholder = t.namePlaceholder;
     renderPlate();
-    document.querySelectorAll('.mini').forEach((m, i) => m.setAttribute('aria-label', t.presentN.replace('{i}', num(i + 1))));
+    document.querySelectorAll('#pile .mini').forEach((m, i) => m.setAttribute('aria-label', t.presentN.replace('{i}', num(i + 1))));
     closeTip();
-    if (room.classList.contains('celebrating')) requestAnimationFrame(fitTree);
+    if (room.classList.contains('celebrating')) { renderKeepsake(); requestAnimationFrame(fitTree); }
     $('tree').setAttribute('aria-label', t.treeLabel);
     $('santa').setAttribute('aria-label', t.santaLabel);
     const sound = $('sound');
@@ -249,11 +249,39 @@
     if (!room.classList.contains('celebrating')) return;
     const W = room.clientWidth, H = room.clientHeight, w = zone.offsetWidth, h = zone.offsetHeight;
     const top = wide.matches ? 10 : $('greeting').offsetTop + $('greeting').offsetHeight + 6;
-    const bottom = wide.matches ? H - 8 : $('actions').offsetTop - 8;
-    const s = Math.max(.4, Math.min((bottom - top) / (h * 1.05), (wide.matches ? W * .48 : W - 12) / (w * 1.08)));
+    const bottom = $('haul').offsetTop - 4; // the gifts sit directly under the tree
+    const s = Math.max(.2, Math.min((bottom - top) / (h * 1.05), (wide.matches ? W * .48 : W - 12) / (w * 1.08)));
     zone.style.transform = `translate(${W / 2 - (zone.offsetLeft + w / 2)}px, ${bottom - (zone.offsetTop + h) - .04 * h * s}px) scale(${s})`;
   }
   addEventListener('resize', () => { closeTip(); fitTree(); });
+
+  /* ---------- the personal keepsake: luck, sentence, joke and all the gifts ---------- */
+  const keepsake = () => Keepsake.make(state.boxes, state.lang);
+  function renderKeepsake() {
+    const k = keepsake();
+    $('luckValue').textContent = k.percent;
+    $('sentence').textContent = k.sentence;
+    $('quip').textContent = k.joke;
+    $('haul').replaceChildren(...k.gifts.map(g => {
+      const li = document.createElement('li'), el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'mini';
+      el.title = g.item ? nameOf(g.item) : T().empty;
+      el.innerHTML = `<span class="art">${Scene.box(g.box, { peek: peekIcon(g.item) })}<span class="thing" aria-hidden="true">${g.art || g.emoji}</span></span><span class="tag"></span>`;
+      el.querySelector('.tag').textContent = g.short;
+      if (g.image) {
+        const img = new Image();
+        img.alt = '';
+        img.onload = () => el.querySelector('.thing').replaceChildren(img);
+        img.src = g.image;
+      }
+      if (g.item && g.item.trip) el.dataset.legend = '';
+      el.addEventListener('click', () => peek(el, g.box));
+      li.append(el);
+      return li;
+    }));
+  }
+  document.fonts.ready.then(() => requestAnimationFrame(fitTree));
 
   async function finale() {
     card.hidden = true; restart.hidden = true;
@@ -261,8 +289,8 @@
     $('star').classList.add('lit');
     room.classList.remove('revealed');
     room.classList.add('celebrating');
-    $('greeting').hidden = false; $('actions').hidden = false;
-    document.querySelectorAll('.mini').forEach(m => { m.tabIndex = 0; });
+    $('greeting').hidden = false; $('actions').hidden = false; $('haul').hidden = false;
+    renderKeepsake();
     fitTree();
     Effects.celebrate();
     Effects.magic(zone);
@@ -289,7 +317,7 @@
   function closeTip() {
     clearTimeout(tipTimer);
     $('tip').hidden = true;
-    if (opened) opened.className = 'mini';
+    if (opened) opened.classList.remove('peek', 'v0', 'v1', 'v2', 'v3', 'v4');
     opened = null;
   }
   function peek(el, box) {
@@ -301,7 +329,7 @@
     lastStyle = style;
     opened = el;
     void el.offsetWidth;
-    el.className = `mini peek v${style}`;
+    el.classList.add('peek', `v${style}`);
     const item = Catalogue.find(box.id), t = T();
     $('tipIcon').textContent = peekIcon(item);
     $('tipName').textContent = item ? nameOf(item) : t.empty;
@@ -325,7 +353,8 @@
     closeTip();
     room.classList.remove('celebrating');
     zone.style.transform = '';
-    $('greeting').hidden = true; $('actions').hidden = true;
+    $('greeting').hidden = true; $('actions').hidden = true; $('haul').hidden = true;
+    $('haul').replaceChildren();
     state.boxes = [];
     save();
     $('pile').replaceChildren();
@@ -343,7 +372,7 @@
     $('photo').disabled = true;
     closeTip();
     try {
-      photoBlob = await Photo.make({ tree: $('tree'), boxes: state.boxes, name: state.name, heading: format(t.treeOf), wish: format(t.finaleTitle), brand: t.title, dir: t.dir });
+      photoBlob = await Photo.make({ tree: $('tree'), keepsake: keepsake(), name: state.name, heading: format(t.treeOf), wish: format(t.finaleTitle), luckLabel: t.luck, brand: t.title, dir: t.dir });
       URL.revokeObjectURL(photoUrl);
       photoUrl = URL.createObjectURL(photoBlob);
       $('photoImage').src = photoUrl; $('photoImage').alt = format(t.treeOf);
@@ -365,7 +394,7 @@
     plate.innerHTML = state.name ? Scene.plate(state.name) : '';
     plate.setAttribute('aria-label', `${format(T().treeOf)}. ${T().rename}`);
   }
-  const behind = ['gift', 'stage', 'treeZone', 'actions'];
+  const behind = ['gift', 'stage', 'treeZone', 'haul', 'actions'];
   function welcome() {
     closeTip();
     $('welcome').hidden = false;

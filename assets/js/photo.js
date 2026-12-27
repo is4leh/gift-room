@@ -1,4 +1,4 @@
-// Paints a 1080x1350 (4:5) picture of the finished tree, ready to save or share.
+// Paints a 1080x1920 (9:16) picture of the tree, the ten gifts and the personal finale, ready to save or share.
 const Photo = (() => {
   const load = svg => new Promise((done, fail) => {
     const img = new Image();
@@ -21,31 +21,43 @@ const Photo = (() => {
     return new XMLSerializer().serializeToString(t);
   }
 
-  async function make({ tree, boxes, name, heading, wish, brand, dir }) {
-    try { await Promise.all(['700 64px Festive', '800 60px Nunito', '800 60px Vazirmatn'].map(f => document.fonts.load(f, name + heading + wish))); } catch (e) {}
+  // A product photo if it can be drawn safely, otherwise the built-in drawing (null = use the emoji).
+  const picture = async g => {
+    if (g.image && location.protocol !== 'file:') {
+      try {
+        return await new Promise((done, fail) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => done(i); i.onerror = fail; i.src = g.image; });
+      } catch (e) {}
+    }
+    return g.art ? load(sized(g.art, 240, 240)) : null;
+  };
+
+  // Splits text into centred lines no wider than `max`.
+  const wrap = (g, text, max) => text.split(' ').reduce((lines, word) => {
+    const last = lines[lines.length - 1], joined = last ? `${last} ${word}` : word;
+    if (!last || g.measureText(joined).width <= max) lines[lines.length - 1] = joined;
+    else lines.push(word);
+    return lines;
+  }, ['']);
+
+  async function make({ tree, keepsake, luckLabel, name, heading, wish, brand, dir }) {
+    try { await Promise.all(['700 64px Festive', '800 60px Nunito', '800 60px Vazirmatn'].map(f => document.fonts.load(f, name + heading + wish + keepsake.sentence + keepsake.joke + luckLabel + keepsake.gifts.map(x => x.short).join('')))); } catch (e) {}
     const c = document.createElement('canvas'), g = c.getContext('2d');
-    c.width = 1080; c.height = 1350;
-    for (let x = 0; x < 1080; x += 60) { g.fillStyle = x / 60 % 2 ? '#4a2735' : '#3b1f2b'; g.fillRect(x, 0, 60, 1350); }
+    c.width = 1080; c.height = 1920;
+    for (let x = 0; x < 1080; x += 60) { g.fillStyle = x / 60 % 2 ? '#4a2735' : '#3b1f2b'; g.fillRect(x, 0, 60, 1920); }
     const glow = (x, y, r, color) => {
       const grad = g.createRadialGradient(x, y, 0, x, y, r);
       grad.addColorStop(0, color); grad.addColorStop(1, 'transparent');
-      g.fillStyle = grad; g.fillRect(0, 0, 1080, 1350);
+      g.fillStyle = grad; g.fillRect(0, 0, 1080, 1920);
     };
-    const floor = g.createLinearGradient(0, 1040, 0, 1350);
+    const floor = g.createLinearGradient(0, 1080, 0, 1920);
     floor.addColorStop(0, '#6b3f26'); floor.addColorStop(1, '#3a2012');
-    g.fillStyle = floor; g.fillRect(0, 1040, 1080, 310);
+    g.fillStyle = floor; g.fillRect(0, 1080, 1080, 840);
     g.fillStyle = '#8e2330'; g.strokeStyle = '#f4c45c'; g.lineWidth = 8;
-    g.beginPath(); g.ellipse(540, 1130, 450, 80, 0, 0, 7); g.fill(); g.stroke();
-    glow(540, 620, 560, '#ffd87a55');
+    g.beginPath(); g.ellipse(540, 1130, 360, 55, 0, 0, 7); g.fill(); g.stroke();
+    glow(540, 760, 560, '#ffd87a55');
 
-    const x = 200, y = 165, w = 680, h = w * 440 / 300, unit = w / 300;
+    const x = 270, y = 370, w = 540, h = w * 440 / 300, unit = w / 300;
     g.drawImage(await load(litTree(tree)), x - 20 * unit, y - 20 * unit, 340 * unit, 480 * unit);
-    const images = await Promise.all(boxes.map(b => load(sized(Scene.box(b), 440, 440))));
-    images.forEach((img, i) => {
-      const [left, bottom] = Scene.SLOTS[i], s = w * .21;
-      g.drawImage(img, x + left / 100 * w, y + h - bottom / 100 * h - s, s, s);
-    });
-
     // nameplate beside the star
     const pw = w * .46, px = x + w * .57, py = y + h * .035, k = pw / 240;
     g.drawImage(await load(Scene.plate()), px, py, pw, 120 * k);
@@ -59,7 +71,7 @@ const Photo = (() => {
 
     for (let i = 0; i < 260; i++) {
       g.fillStyle = `rgba(255,255,255,${.25 + Math.random() * .6})`;
-      g.beginPath(); g.arc(Math.random() * 1080, Math.random() * 1350, 1 + Math.random() * 3.5, 0, 7); g.fill();
+      g.beginPath(); g.arc(Math.random() * 1080, Math.random() * 1920, 1 + Math.random() * 3.5, 0, 7); g.fill();
     }
     g.direction = dir;
     const line = (text, ty, size, color, family) => {
@@ -67,10 +79,41 @@ const Photo = (() => {
       g.shadowColor = '#000c'; g.shadowBlur = 14; g.fillStyle = color;
       g.fillText(text, 540, ty, 1000); g.shadowBlur = 0;
     };
+    // text that wraps and shrinks to stay within `rows` lines
+    const block = (text, ty, size, color, rows) => {
+      let lines;
+      do { g.font = `800 ${size}px Nunito, Vazirmatn, sans-serif`; lines = wrap(g, text, 960); } while (lines.length > rows && --size > 18);
+      lines.forEach((l, i) => line(l, ty + i * size * 1.3, size, color, 'Nunito'));
+    };
     line(heading, 85, 66, '#f4c45c', 'Festive');
-    line(wish, 1250, 62, '#fdf8ee', 'Festive');
-    line(brand, 1315, 30, '#f4c45c', 'Nunito');
-    g.strokeStyle = '#f4c45c'; g.lineWidth = 10; g.strokeRect(20, 20, 1040, 1310);
+    line(`${keepsake.percent} ${luckLabel}`, 185, 76, '#fdf8ee', 'Nunito');
+    block(keepsake.sentence, 275, 36, '#ffe9a6', 3);
+
+    // the ten gifts, five to a row
+    const pictures = await Promise.all(keepsake.gifts.map(picture));
+    const boxArt = await Promise.all(keepsake.gifts.map(x => load(sized(Scene.box(x.box), 440, 440))));
+    keepsake.gifts.forEach((gift, i) => {
+      const row = Math.floor(i / 5), inRow = Math.min(5, keepsake.gifts.length - row * 5);
+      let col = i % 5;
+      if (dir === 'rtl') col = inRow - 1 - col;
+      const cx = 540 + (col - (inRow - 1) / 2) * 204, top = 1205 + row * 250;
+      g.drawImage(boxArt[i], cx - 80, top + 25, 160, 160);
+      if (pictures[i]) g.drawImage(pictures[i], cx - 52, top, 104, 104);
+      else {
+        g.font = `${gift.emoji.length > 3 ? 60 : 82}px sans-serif`; g.fillStyle = '#fff';
+        g.fillText(gift.emoji, cx, top + 55, 140);
+      }
+      g.fillStyle = '#fdf8ee'; g.beginPath(); g.roundRect ? g.roundRect(cx - 98, top + 180, 196, 62, 14) : g.rect(cx - 98, top + 180, 196, 62); g.fill();
+      let size = 25, lines;
+      do { g.font = `800 ${size}px Nunito, Vazirmatn, sans-serif`; lines = wrap(g, gift.short, 182); } while ((lines.length > 2 || lines.some(l => g.measureText(l).width > 182)) && --size > 14);
+      g.fillStyle = '#2a1620';
+      lines.forEach((l, n) => g.fillText(l, cx, top + 212 + (n - (lines.length - 1) / 2) * 26, 182));
+    });
+
+    block(keepsake.joke, 1718, 32, '#ffffff', 2);
+    line(wish, 1825, 56, '#fdf8ee', 'Festive');
+    line(brand, 1875, 28, '#f4c45c', 'Nunito');
+    g.strokeStyle = '#f4c45c'; g.lineWidth = 10; g.strokeRect(20, 20, 1040, 1880);
     return new Promise(done => c.toBlob(done, 'image/png'));
   }
   return { make };

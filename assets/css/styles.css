@@ -244,7 +244,7 @@ a.button{display:inline-flex;align-items:center;text-decoration:none;font-weight
 }
 /* Short upright phones: keep the greeting compact */
 @media (max-height:640px) and (max-aspect-ratio:1/1){
-  #greeting p:not(.hint){display:none}
+  #greeting h2{font-size:1.45rem}
   #actions{flex-wrap:nowrap;gap:6px}
   #actions button,#actions .big{font-size:.85rem;padding:6px 12px;min-height:42px}
 }
@@ -265,3 +265,22 @@ a.button{display:inline-flex;align-items:center;text-decoration:none;font-weight
 @keyframes rgb{from{filter:hue-rotate(0) drop-shadow(0 0 18px #ff2d75)}to{filter:hue-rotate(360deg) drop-shadow(0 0 18px #ff2d75)}}
 @keyframes bob{to{transform:translateY(-12px) scale(1.06)}}
 @media (prefers-reduced-motion:reduce){#jackpot::before,#jackpotBox,.mini[data-legend] svg{animation:none}}
+
+/* Finale keepsake: luck, sentence, joke and every gift on one screen */
+.celebrating #pile{display:none}
+#luck{font-weight:800;color:var(--snow)}
+#greeting #luck{margin-top:2px;font-size:clamp(.9rem,2.4vh,1.15rem)}
+#luckValue{font-family:var(--display);font-size:2em;color:var(--gold);vertical-align:-.08em}
+#greeting #sentence{color:#ffe9a6;font-weight:800}
+#greeting #quip{color:#fff}
+#haul{--g:min(17vw,8.5vh,88px);position:absolute;z-index:7;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 72px);display:grid;grid-template-columns:repeat(5,minmax(0,calc(var(--g) * 1.12)));justify-content:center;gap:4px;margin:0;padding:0 4px;list-style:none;animation:fade 1.6s 1.4s backwards;pointer-events:none}
+#haul[hidden]{display:none}
+#haul .mini{position:relative;width:100%;height:100%;aspect-ratio:auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;pointer-events:auto;cursor:pointer;min-height:0}
+#haul .art{position:relative;display:block;width:var(--g);height:var(--g)}
+#haul .thing{position:absolute;left:22%;top:0;width:56%;height:56%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--g) * .34);white-space:nowrap;line-height:1;pointer-events:none;transition:transform .3s}
+#haul .thing svg,#haul .thing img{width:100%;height:100%;object-fit:contain}
+#haul .mini:hover .thing,#haul .mini.peek .thing{transform:translateY(-12%) rotate(-6deg) scale(1.12)}
+#haul .tag{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;width:100%;background:var(--snow);color:var(--ink);border-radius:6px;padding:1px 2px;font-size:clamp(.58rem,1.5vh,.76rem);font-weight:800;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+@media (min-aspect-ratio:5/4){
+  #haul{--g:min(8vw,11vh,100px);left:27vw;right:23vw;bottom:8px}
+}
