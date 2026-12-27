@@ -72,6 +72,7 @@
         <span id="wildcard" data-i18n="wildcard" hidden></span>
         <span class="cta"></span>
       </a>
+      <p id="odds"></p>
       <p id="joke"></p>
       <button id="restart" type="button" class="big" data-i18n="restart" hidden></button>
     </article>
@@ -90,6 +91,7 @@
   </div>
   <div id="tip" role="status" hidden>
     <span id="tipIcon" aria-hidden="true"></span><strong id="tipName"></strong>
+    <span id="tipOdds"></span>
     <a id="tipLink" target="_blank" rel="noopener noreferrer"></a>
   </div>
 
@@ -118,6 +120,14 @@
     </form>
   </div>
 
+  <div id="jackpot" role="dialog" aria-modal="true" aria-labelledby="jackpotTitle" hidden>
+    <div id="jackpotBox" aria-hidden="true"></div>
+    <h2 id="jackpotTitle" data-i18n="tripTitle"></h2>
+    <p data-i18n="tripText"></p>
+    <p id="jackpotOdds"></p>
+    <button id="jackpotClose" type="button" class="big" data-i18n="tripClose"></button>
+  </div>
+
   <nav id="toolbar">
     <div id="languages" role="group" aria-label="Language / زبان / Langue">
       <button type="button" data-lang="en" lang="en">EN</button>
@@ -133,6 +143,7 @@
 <script src="assets/js/i18n.js"></script>
 <script src="assets/js/products.js"></script>
 <script src="assets/js/ideas.js"></script>
+<script src="assets/js/prices.js"></script>
 <script src="assets/js/catalogue.js"></script>
 <script src="assets/js/scene.js"></script>
 <script src="assets/js/effects.js"></script>

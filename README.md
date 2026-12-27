@@ -71,6 +71,7 @@ tools/                  serve.js, build.js, check.js
 ## Customise
 
 - **Products:** edit `assets/js/products.js`. `asin` is the code after `/dp/` in an Amazon product address. To add one, copy a line, give it names in all three languages and reuse an `art` drawing or add one to `ART`.
+- **Odds:** edit `assets/js/prices.js` (estimated prices and the North Pole trip settings).
 - **Affiliate links:** set `affiliateTag` in `assets/js/config.js`. If you do, follow the Amazon Associates rules, which include showing an affiliate disclosure on your site.
 - **Gift goal:** `giftGoal` in `config.js` (1 to 12).
 - **Jokes:** edit the `jokes` lists in `i18n.js`. Keep the same number in each language.

@@ -249,3 +249,19 @@ a.button{display:inline-flex;align-items:center;text-decoration:none;font-weight
   #actions button,#actions .big{font-size:.85rem;padding:6px 12px;min-height:42px}
 }
 @media (min-aspect-ratio:5/4) and (min-height:521px){#greeting h2{font-size:clamp(1.4rem,3.2vw,2.8rem)}}
+
+#odds,#jackpotOdds{margin:8px 0 0;font-weight:800}
+#tipOdds{display:block;font-size:.85rem}
+#jackpot{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;padding:16px;overflow:auto;text-align:center;color:var(--snow);isolation:isolate;background:#1b0f2e}
+#jackpot[hidden]{display:none}
+#jackpot::before{content:'';position:fixed;inset:-60%;z-index:-1;opacity:.45;background:repeating-conic-gradient(#ff3b6b 0 10deg,#ffd35a 10deg 20deg,#2ee6a6 20deg 30deg,#4aa8ff 30deg 40deg,#b56bff 40deg 50deg,#ff3b6b 50deg 60deg);animation:spin 14s linear infinite}
+#jackpot h2{margin:0;font-family:var(--display);font-size:clamp(2rem,8vw,4rem);color:var(--gold);text-shadow:0 0 12px #000,0 4px 0 var(--ink)}
+#jackpot p{margin:0;max-width:34rem;padding:6px 14px;border-radius:14px;background:#2a1620dd}
+#jackpotBox{width:min(40vh,60vw);flex:none;animation:rgb 2s linear infinite,bob 1s ease-in-out infinite alternate}
+#jackpotBox svg{width:100%;height:100%;overflow:visible}
+.jackpot #fx{z-index:21;pointer-events:none}
+.mini[data-legend] svg{animation:rgb 2s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+@keyframes rgb{from{filter:hue-rotate(0) drop-shadow(0 0 18px #ff2d75)}to{filter:hue-rotate(360deg) drop-shadow(0 0 18px #ff2d75)}}
+@keyframes bob{to{transform:translateY(-12px) scale(1.06)}}
+@media (prefers-reduced-motion:reduce){#jackpot::before,#jackpotBox,.mini[data-legend] svg{animation:none}}

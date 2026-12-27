@@ -17,6 +17,8 @@
     boxes: valid(saved.boxes).filter(b => Scene.PAPERS[b.p] && b.m >= 0 && b.m < 3).slice(0, goal),
     jokes: valid(saved.jokes).filter(i => i < I18N.en.jokes.length)
   };
+  state.fills = saved.fills > 0 ? Math.floor(saved.fills) : 0;
+  state.trip = saved.trip === true;
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
 
   function firstLanguage() {
@@ -24,6 +26,10 @@
     const browser = (navigator.language || 'en').slice(0, 2);
     return I18N[browser] ? browser : 'en';
   }
+
+  const random = () => crypto.getRandomValues(new Uint32Array(1))[0] / 4294967296;
+  const odds = item => item ? T().chance.replace('{p}', () => (Catalogue.rating(item) / 100).toLocaleString(T().locale, { style: 'percent' })) : '';
+  const nameOf = p => p.trip ? T().tripName : p.name[state.lang];
 
   // Shuffle bag for jokes: none repeats until all have appeared.
   function draw(bag, size, avoid) {
@@ -63,13 +69,14 @@
     sound.setAttribute('aria-label', Effects.isMuted() ? t.soundLabelOff : t.soundLabelOn);
     if (current) {
       const p = current.item || { name: { [state.lang]: t.empty } };
-      $('productName').textContent = p.name[state.lang];
+      $('productName').textContent = nameOf(p);
+      $('odds').textContent = odds(current.item);
       $('productLink').querySelector('.cta').textContent = p.query ? t.search : t.view;
-      $('productLink').querySelector('.cta').hidden = !current.item;
+      $('productLink').querySelector('.cta').hidden = !current.item || !!p.trip;
       $('wildcard').hidden = !p.query;
       $('joke').textContent = t.jokes[current.joke];
       const pic = $('picture').firstElementChild;
-      if (pic) pic.setAttribute(pic.tagName === 'IMG' ? 'alt' : 'aria-label', pic.tagName === 'IMG' ? p.name[state.lang] : t.illustration);
+      if (pic) pic.setAttribute(pic.tagName === 'IMG' ? 'alt' : 'aria-label', pic.tagName === 'IMG' ? nameOf(p) : t.illustration);
     }
   }
   const say = key => { statusKey = key; $('status').textContent = format(T()[key]); };
@@ -83,7 +90,7 @@
       img.onload = () => { if (mine === current) { holder.replaceChildren(img); render(); } };
       img.src = p.image;
     }
-    if (p) {
+    if (p && !p.trip) {
       const url = new URL(p.asin ? `https://www.amazon.com/dp/${p.asin}` : 'https://www.amazon.com/s');
       if (p.query) url.searchParams.set('k', p.query);
       if (CONFIG.affiliateTag) url.searchParams.set('tag', CONFIG.affiliateTag);
@@ -102,6 +109,7 @@
     el.style.bottom = Scene.SLOTS[i][1] + '%';
     el.innerHTML = Scene.box(box, { peek: peekIcon(Catalogue.find(box.id)) });
     el.addEventListener('click', () => peek(el, box));
+    if (box.id === 'northpole') el.dataset.legend = '';
     $('pile').append(el);
     return el;
   }
@@ -184,15 +192,19 @@
     $('santa').classList.add('cheer');
 
     // Record the win immediately so a refresh cannot lose it.
-    const item = Catalogue.next(rand);
+    const item = Catalogue.next(random, state.fills, state.trip);
     const joke = draw(state.jokes, I18N.en.jokes.length, -1);
     const index = state.boxes.length;
     gift.box.id = item ? item.id : '';
+    gift.box.chance = item ? item.chance : 0;
     state.boxes.push(gift.box);
+    if (state.boxes.length === goal) state.fills++;
+    if (item && item.trip) state.trip = true;
     save();
 
     await wait(450);
-    current = { item, joke };
+    if (item && item.trip) await jackpot(gift.box);
+    current = { item, joke, chance: gift.box.chance };
     room.classList.add('revealed');
     card.hidden = false;
     say('opened');
@@ -208,6 +220,24 @@
     $('santa').classList.remove('cheer');
     if (state.boxes.length >= goal) { await wait(2200); finale(); }
     else restart.hidden = false;
+  }
+
+  /* ---------- the North Pole jackpot ---------- */
+  function jackpot(box) {
+    const layer = $('jackpot');
+    $('jackpotBox').innerHTML = Scene.box(box);
+    $('jackpotOdds').textContent = odds({ trip: true });
+    layer.hidden = false;
+    room.classList.add('jackpot');
+    $('jackpotClose').focus();
+    Effects.celebrate();
+    Effects.chime([523, 659, 784, 1047, 784, 1047, 1319, 1568]);
+    return new Promise(done => $('jackpotClose').addEventListener('click', () => {
+      layer.hidden = true;
+      room.classList.remove('jackpot');
+      Effects.stop();
+      done();
+    }, { once: true }));
   }
 
   /* ---------- the celebration ---------- */
@@ -274,9 +304,10 @@
     el.className = `mini peek v${style}`;
     const item = Catalogue.find(box.id), t = T();
     $('tipIcon').textContent = peekIcon(item);
-    $('tipName').textContent = item ? item.name[state.lang] : t.empty;
-    $('tipLink').hidden = !item;
-    if (item) { $('tipLink').href = linkFor(item); $('tipLink').textContent = item.query ? t.search : t.view; }
+    $('tipName').textContent = item ? nameOf(item) : t.empty;
+    $('tipOdds').textContent = odds(item);
+    $('tipLink').hidden = !item || !!item.trip;
+    if (item && !item.trip) { $('tipLink').href = linkFor(item); $('tipLink').textContent = item.query ? t.search : t.view; }
     const tip = $('tip');
     tip.hidden = false;
     const r = el.getBoundingClientRect();
